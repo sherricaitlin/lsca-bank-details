@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bank Transfer Details</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: transparent;
+      color: #222;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .bank-details {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid #dedede;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .bank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border-bottom: 1px solid #ececec;
+    }
+    .bank-row:last-child { border-bottom: 0; }
+    .bank-info { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+    .bank-label { color: #737373; font-size: 12px; }
+    .bank-value {
+      color: #222;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .copy-button {
+      flex: 0 0 auto;
+      min-width: 76px;
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 13px;
+      background: #222;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-button:hover { background: #444; }
+    .copy-button:focus-visible { outline: 3px solid #9bbcff; outline-offset: 2px; }
+    .copy-button:disabled { opacity: .7; cursor: default; }
+    @media (max-width: 380px) {
+      .bank-row { padding: 13px; gap: 8px; }
+      .bank-value { font-size: 13px; }
+      .copy-button { min-width: 66px; padding: 9px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="bank-details" aria-label="Bank transfer details">
+    <section class="bank-row">
+      <div class="bank-info">
+        <span class="bank-label">Bank Account Name</span>
+        <span class="bank-value" id="accountName">ENTER BANK ACCOUNT NAME</span>
+      </div>
+      <button class="copy-button" type="button" data-copy="accountName">Copy</button>
+    </section>
+    <section class="bank-row">
+      <div class="bank-info">
+        <span class="bank-label">Bank Account Number</span>
+        <span class="bank-value" id="accountNumber">ENTER BANK ACCOUNT NUMBER</span>
+      </div>
+      <button class="copy-button" type="button" data-copy="accountNumber">Copy</button>
+    </section>
+  </main>
+
+  <script>
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(field);
+      if (!copied) throw new Error('Copy failed');
+    }
+
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const value = document.getElementById(button.dataset.copy).textContent.trim();
+        const original = 'Copy';
+        try {
+          await copyText(value);
+          button.textContent = 'Copied!';
+          button.disabled = true;
+          window.setTimeout(() => {
+            button.textContent = original;
+            button.disabled = false;
+          }, 1400);
+        } catch (error) {
+          button.textContent = 'Try again';
+          window.setTimeout(() => { button.textContent = original; }, 1800);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
